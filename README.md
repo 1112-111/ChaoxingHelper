@@ -32,8 +32,8 @@
 | 项目名称 | 学习通作业自动填写助手（chaoxing-homework-automation） |
 | 主脚本 | `chaoxing_homework.py`（界面自动化 / 读题 / 填写） |
 | 配套模块 | `smart_solver.py`（智能搜题：题库匹配、网页搜索、大模型、缓存，仅用标准库）、`control_panel.py`（悬浮控制窗：进度显示、暂停/继续/停止，仅用标准库 tkinter）、`app_paths.py`（路径适配：源码运行 / 打包 exe 运行） |
-| 当前版本 | v2.4.1（适配 PyInstaller 打包：数据目录与只读资源分离、无控制台日志重定向、双击 exe 直接进入一键模式） |
-| 创建时间 | 2026-12-17（v1.0.0）；2026-12-17 更新为 v2.0.0、v2.1.0、v2.2.0、v2.3.0、v2.3.1、v2.4.0、v2.4.1 |
+| 当前版本 | v2.4.2（提示文案通用化：等待提示不再带具体课程名，题库 course 元数据改为“通用”） |
+| 创建时间 | 2026-12-17（v1.0.0）；2026-12-17 更新为 v2.0.0、v2.1.0、v2.2.0、v2.3.0、v2.3.1、v2.4.0、v2.4.1、v2.4.2 |
 | 开发 / 测试环境 | Windows 10 / 11，Microsoft Edge，Python 3.10 及以上 |
 | 适用平台 | 超星学习通网页版（`mooc1/mooc2-ans.chaoxing.com` 的「作业」列表页与「作业作答」页），浏览器为 Microsoft Edge |
 | 配套文件 | `answers.json`（题库，内置示例题目，可自行增删；运行中智能体答出的新题会自动追加）、`config.example.json`（配置模板） |
@@ -509,4 +509,5 @@ pyinstaller build.spec --noconfirm
 | v2.3.0 | 2026-12-17 | 新增 `control_panel.py` 悬浮控制窗（进度条 + 暂停/开始·继续/停止，`WS_EX_NOACTIVATE` 不抢焦点，遮挡自动隐藏）；`run` 默认启用并新增 `--no-overlay`；修复已完成/待批阅作业被重复进入：列表仅处理“未交”、每份完成后 F5 刷新状态、`processed` 标题去重 |
 | v2.3.1 | 2026-12-17 | 修复悬浮控制窗模式下工作线程未初始化 COM 导致 `WinError -2147221008 尚未调用 CoInitialize` / `Can not load UIAutomationCore.dll` 的问题：工作线程改为在 `auto.UIAutomationInitializerInThread()` 上下文中运行 `_run_task` |
 | v2.4.0 | 2026-12-17 | 关闭旧缓存（默认配置与 config.json 的 `cache.enabled=false`，答题计划强制 `use_cache=False`）；题库优先扩展到单选/多选/判断/填空题，新增选择题答案校验与选项重映射；智能体答出的新题自动写入 `answers.json`（新增 `--no-learn`）；支持把历史缓存中的已答题目导入题库 |
+| v2.4.2 | 2026-12-17 | 通用化：`run` 的等待提示改为通用文案「进入你的课程 → 点「作业」→ 停在作业列表页面」，不再读取/显示题库里的课程名；`answers.json` 的 `course` 元数据改为「通用」；示例注释中的具体课程/作业名改为通用示例 |
 | v2.4.1 | 2026-12-17 | 适配打包：新增 `app_paths.py`（源码运行=脚本目录，打包后数据目录 `%APPDATA%\ChaoxingHelper`、只读资源 `_MEIPASS`，可用 `CHAOXING_DATA_DIR` 覆盖；首次释放示例题库）；无控制台模式日志重定向到 `logs/`；双击 exe（无参数）直接进入 `run`；无 stdin 时用原生弹窗确认；OCR 子进程隐藏窗口；新增 `build.spec` 与 `.gitignore` |

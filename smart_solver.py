@@ -243,7 +243,7 @@ def parse_questions_from_text(text: str) -> dict:
     section_re = re.compile(r"^[一二三四五六七八九十]+\s*[.．、]\s*\S*题")
     buckets: dict[int, list[str]] = {}
     cur = None
-    started = False   # 进入题型大标题后才开始认题号，避免把页面标题（如 “7.电机”）当成第 7 题
+    started = False   # 进入题型大标题后才开始认题号，避免把页面标题（如 “1.第一次作业”）当成第 1 题
     for ln in lines:
         if section_re.match(ln):
             started = True
@@ -933,7 +933,7 @@ if __name__ == "__main__":
     except Exception:
         pass
     q = " ".join(sys.argv[1:]) or "请简述STM32定时器PWM输出功能的典型应用场景。"
-    solver = SmartSolver(course="嵌入式系统设计", logger=lambda m: print("[搜题]", m))
+    solver = SmartSolver(course="课程", logger=lambda m: print("[搜题]", m))
     print("通道:", solver.describe())
     rec = solver.solve(q)
     print("来源:", rec["source"], "| 缓存:", rec["cached"])

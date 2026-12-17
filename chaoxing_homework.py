@@ -3,8 +3,8 @@
 """
 学习通（超星 Chaoxing）作业自动填写助手 —— chaoxing_homework.py
 ================================================================
-版本: 2.4.1
-创建时间: 2026-12-17（v1.0.0）；2026-12-17（v2.0.0 接入智能搜题）；2026-12-17（v2.3.0 悬浮控制窗 + 跳过已完成作业；v2.3.1 修复悬浮窗子线程 CoInitialize；v2.4.0 关闭缓存 + 新题自动纳入题库 + 全题型题库优先；v2.4.1 适配 PyInstaller 打包：数据目录/只读资源分离、无控制台日志重定向、双击 exe 直接进入 run）
+版本: 2.4.2
+创建时间: 2026-12-17（v1.0.0）；2026-12-17（v2.0.0 接入智能搜题）；2026-12-17（v2.3.0 悬浮控制窗 + 跳过已完成作业；v2.3.1 修复悬浮窗子线程 CoInitialize；v2.4.0 关闭缓存 + 新题自动纳入题库 + 全题型题库优先；v2.4.1 适配 PyInstaller 打包：数据目录/只读资源分离、无控制台日志重定向、双击 exe 直接进入 run；v2.4.2 提示文案通用化：去除测试课程名称）
 
 核心能力
 --------
@@ -87,7 +87,7 @@ from smart_solver import _qtype_kind as question_kind
 # --------------------------------------------------------------------------
 # 常量与全局配置
 # --------------------------------------------------------------------------
-VERSION = "2.4.1"
+VERSION = "2.4.2"
 # 路径适配（源码运行=脚本目录；PyInstaller 打包后数据写入 %APPDATA%/ChaoxingHelper，
 # 只读资源从打包目录 _MEIPASS 读取，见 app_paths.py）
 app_paths.seed_defaults()
@@ -347,7 +347,7 @@ def click_xy(x: int, y: int, pause: float = 0.4) -> None:
 # 作业列表页
 # --------------------------------------------------------------------------
 def row_title(name: str) -> str:
-    """作业行名称（形如 '7.电机 ; 已完成'）→ 去掉状态后的作业标题 '7.电机'。"""
+    """作业行名称（形如 '1.第一次作业 ; 已完成'）→ 去掉状态后的作业标题 '1.第一次作业'。"""
     return (name or "").split(" ; ")[0].strip()
 
 
@@ -374,7 +374,7 @@ def title_key(name: str) -> str:
 
 
 def list_rows(list_doc):
-    """作业列表中每一行对应的超链接（形如 '7.电机 ; 已完成'）。"""
+    """作业列表中每一行对应的超链接（形如 '1.第一次作业 ; 已完成'）。"""
     rows = []
     for ch, _ in iter_controls(list_doc, 80):
         try:
@@ -1631,7 +1631,6 @@ def _run_task(args) -> int:
     print("题库课程：%s（%d 道题）" % (bank.get("course", "未注明"), len(questions)))
     print()
 
-    course = bank.get("course", "课程")
     ui_headline("正在检查浏览器…")
     ui_step("正在检测已打开的 Edge 与学习通页面")
 
@@ -1673,13 +1672,12 @@ def _run_task(args) -> int:
         if state == "none":
             print("\n[需要你操作 1/2] 请打开 Microsoft Edge，访问 https://i.chaoxing.com 并登录学习通。")
         else:
-            print("\n[需要你操作 2/2] 请在浏览器里：进入《%s》课程 → 点「作业」→ 停在作业列表页面。"
-                  % course)
+            print("\n[需要你操作 2/2] 请在浏览器里：进入你的课程 → 点「作业」→ 停在作业列表页面。")
         ui_headline("等待你操作")
         if state == "none":
             ui_step("请打开 Edge 并登录学习通；完成后回命令行窗口按【回车】继续")
         else:
-            ui_step("请进入《%s》→「作业」→ 作业列表；完成后回命令行窗口按【回车】" % course)
+            ui_step("请进入你的课程 →「作业」→ 作业列表；完成后回命令行窗口按【回车】继续")
         ans = _ask_enter("做好后回到这个窗口，按【回车】继续（输入 q 回车退出）：")
         if ans.lower() in ("q", "quit", "exit"):
             print("已退出。")
