@@ -1,0 +1,948 @@
+{
+  "course": "嵌入式系统设计",
+  "created_at": "2026-12-17",
+  "note": "学习通「简答」型作业题库：按题号(no)顺序对应作答页中的题目；请自行核对后再使用。；v2.4.0 已将历史已答题目导入题库，之后新题自动学习写入",
+  "questions": [
+    {
+      "no": 1,
+      "type": "简答",
+      "question": "请简述嵌入式系统的基本定义。",
+      "answer": "嵌入式系统是以应用为中心、以计算机技术为基础，软硬件可裁剪，适应应用系统对功能、可靠性、成本、体积、功耗等有严格要求的专用计算机系统。它通常由嵌入式微处理器（如STM32）、外围硬件接口、嵌入式操作系统（可选）和应用程序组成，具有专用性、嵌入性、实时性、可靠性和资源受限等特点。"
+    },
+    {
+      "no": 2,
+      "type": "简答",
+      "question": "请写出下列STM32片上外设缩写对应的中文名称: NVIC、GPIO、EXTI、ADC、USART。",
+      "answer": "NVIC：嵌套向量中断控制器（Nested Vectored Interrupt Controller），负责中断优先级管理与中断响应；\nGPIO：通用输入/输出端口（General Purpose Input/Output），用于数字信号的输入输出；\nEXTI：外部中断/事件控制器（External Interrupt/Event Controller），用于检测引脚电平变化并产生中断或事件；\nADC：模数转换器（Analog-to-Digital Converter），将模拟量转换为数字量；\nUSART：通用同步/异步收发器（Universal Synchronous/Asynchronous Receiver/Transmitter），用于串行通信。"
+    },
+    {
+      "no": 3,
+      "type": "简答",
+      "question": "请简述STM32中GPIO的基本功能。",
+      "answer": "GPIO是STM32的通用输入/输出端口，是芯片与外部电路进行数字信号交互的最基本接口。每个引脚都可通过寄存器独立配置工作模式：\n（1）输入模式：包括浮空输入、上拉输入、下拉输入和模拟输入，用于读取按键、开关、传感器等外部信号的电平状态，模拟输入供ADC采样；\n（2）输出模式：包括推挽输出、开漏输出以及复用推挽/复用开漏输出，用于输出高、低电平，驱动LED、蜂鸣器、继电器等，或作为USART、I2C、SPI、TIM等片上外设的复用功能引脚；\n（3）此外，引脚还可配置为外部中断/事件输入，用于检测外部信号的上升沿、下降沿等，实现外部中断触发。"
+    },
+    {
+      "no": 4,
+      "type": "简答",
+      "question": "请简述中断方式相较于CPU轮询方式的优势。",
+      "answer": "轮询方式下，CPU需要不断循环查询外设状态，效率低、实时性差，且难以及时处理突发、随机的事件。中断方式下，外设只在需要服务时主动向CPU发出中断请求，CPU暂停当前程序、保护现场后转去执行中断服务程序，处理完毕再返回原程序继续执行。其主要优势有：\n（1）实现异步事件处理，CPU不必忙等，大大提高了CPU的利用率；\n（2）外设请求能被及时响应，实时性好，适合处理紧急、随机事件；\n（3）CPU与外设可以并行工作，系统效率高；\n（4）可通过设置中断优先级实现中断嵌套与抢占，便于多个外设和多个事件的分级管理。"
+    },
+    {
+      "no": 5,
+      "type": "简答",
+      "question": "请简述STM32定时器PWM输出功能的典型应用场景。",
+      "answer": "定时器PWM输出通过调节输出脉冲的占空比，等效控制负载上的平均电压或平均功率，典型应用场景有：\n（1）直流电机调速：改变PWM占空比即可改变电机转速，配合H桥还可控制正反转；\n（2）舵机控制：用50Hz的PWM脉冲，通过调节高电平脉宽控制舵机转角；\n（3）步进电机驱动：通过PWM实现细分驱动与调速；\n（4）LED调光、呼吸灯、蜂鸣器发声等；\n（5）开关电源、DC-DC变换器、逆变器等电力电子控制；\n（6）加热器的功率控制，以及经RC低通滤波后作为简易DAC输出模拟电压。"
+    },
+    {
+      "no": 6,
+      "type": "简答",
+      "question": "请简述串口通信的基本特点。",
+      "answer": "串口通信（UART/USART）是典型的异步串行通信，基本特点如下：\n（1）数据按位（bit）逐位顺序传输，只需发送线TX、接收线RX（共地）即可实现全双工通信，占用引脚少、接口简单、成本低；\n（2）属于异步通信，没有时钟线，收发双方必须事先约定相同的波特率，并按帧格式传输：起始位、数据位（5～8位）、可选校验位、停止位；\n（3）USART还支持同步通信方式；\n（4）传输速率相对较低、传输距离较短（TTL电平适合板级或短距离，远距离需转为RS-232/RS-485等）；\n（5）常用于单片机与上位机、串口屏、蓝牙、GPS、传感器模块等之间的数据交互与调试输出。"
+    },
+    {
+      "no": 7,
+      "type": "简答",
+      "question": "IIC总线用于连接单片机与外部器件的核心信号线有哪两根？其作用分别是什么？",
+      "answer": "IIC（I2C）总线用于连接单片机与外部器件的核心信号线有两根：SCL（串行时钟线）和SDA（串行数据线）。\n（1）SCL：串行时钟线，由主机产生时钟信号，用于同步数据传输，使发送方和接收方按统一的节拍采样数据；\n（2）SDA：串行数据线，用于传输数据，包括从机地址、读写方向控制位、数据字节以及应答位（ACK/NACK）。\n两根线均为双向开漏输出，需外接上拉电阻，空闲时均为高电平；总线支持多主多从，主机通过地址寻址从机，每传输一个字节后由接收方给出应答。"
+    },
+    {
+      "no": 8,
+      "type": "简答",
+      "question": "请简述ADC的定义以及嵌入式系统中需要ADC的原因。",
+      "answer": "ADC（Analog-to-Digital Converter，模数转换器）是把连续变化的模拟信号（如电压、电流）转换为离散的数字量（二进制代码）的器件或电路。嵌入式系统需要ADC的原因：微控制器只能处理和存储数字量，而现实世界中的温度、压力、光照、速度、电流、电压等物理量经传感器转换后都是连续变化的模拟电压/电流信号，必须经过ADC采样、保持、量化、编码成数字量，单片机才能进行运算、处理、显示、通信和闭环控制。因此ADC是连接模拟世界与数字系统的桥梁，是嵌入式系统采集外部信息的重要接口。"
+    },
+    {
+      "no": 9,
+      "type": "简答",
+      "question": "在STM32电机控制系统中，STM32与电机驱动器分别承担什么功能？",
+      "answer": "在STM32电机控制系统中：\n（1）STM32（微控制器）是控制核心，相当于“大脑”：负责产生PWM波、方向、使能等控制信号，采集编码器、电流、电压、温度等反馈信号，运行PID等控制算法，实现电机的转速、位置、电流闭环控制，并完成按键、显示、通信、保护逻辑等任务；\n（2）电机驱动器是功率驱动级，相当于“肌肉”：接收STM32输出的弱电控制信号，进行功率放大和电平转换，向电机输出足够的驱动电压和电流，驱动电机绕组换相运转，同时提供过流、过温、欠压等保护以及电气隔离。\n二者配合，STM32负责“控制与决策”，驱动器负责“功率执行”，共同完成电机的可靠驱动与控制。"
+    },
+    {
+      "no": 10,
+      "type": "简答",
+      "question": "ADC完成一次模数转换需要哪四个基本过程？请按顺序列出。",
+      "answer": "ADC完成一次模数转换的基本过程按顺序为：采样（对模拟信号按一定时间间隔抽取瞬时值）→ 保持（将采样得到的电压保持一段时间，供后续转换使用）→ 量化（把保持的模拟量按量化单位归并到有限个离散电平上，用数字量近似表示）→ 编码（把量化后的结果用二进制代码表示，输出数字量）。"
+    },
+    {
+      "no": 11,
+      "type": "单选题",
+      "question": "下列嵌入式系统常见电机中，适合用于车轮、风扇和小型传送机构，通过两根电源线实现连续旋转的是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:13",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 12,
+      "type": "单选题",
+      "question": "在嵌入式电机控制系统中，嵌入式控制器的核心作用是下列哪一项？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:14",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 13,
+      "type": "单选题",
+      "question": "对于永磁有刷直流电机，若要改变其转动方向，最直接的操作是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:14",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 14,
+      "type": "单选题",
+      "question": "无刷直流电机与有刷直流电机最核心的区别是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:15",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 15,
+      "type": "单选题",
+      "question": "在STM32控制电机的系统中，下列关于STM32与驱动器分工的描述，正确的是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:16",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 16,
+      "type": "单选题",
+      "question": "嵌入式主控（如STM32）无法直接驱动电机的根本原因是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:16",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 17,
+      "type": "单选题",
+      "question": "L298模块是常用的电机驱动模块，它的核心结构与功能是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:17",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 18,
+      "type": "单选题",
+      "question": "有刷直流电机能够持续沿同一方向转动的核心换向原因是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:17",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 19,
+      "type": "单选题",
+      "question": "下列关于有刷直流电机结构与特点的描述，错误的是？",
+      "answer": "D",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:18",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 20,
+      "type": "单选题",
+      "question": "使用L298模块控制A路有刷直流电机正反转时，若设置IN1=1、IN2=0，电机正转；那么要让电机反转，IN1和IN2的电平应为？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:18",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 21,
+      "type": "单选题",
+      "question": "按相序通电、以离散步进方式运动，适合转盘、滑台和低速定位场景的电机是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:18",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 22,
+      "type": "单选题",
+      "question": "采用PWM方式对有刷直流电机进行调速时，若保持开关频率固定，电机平均驱动电压的调节主要依靠改变下列哪个参数？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:19",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 23,
+      "type": "填空题",
+      "question": "PWM调速中，一个开关周期内高电平持续时间与整个周期的比值称为____，固定频率下改变该值即可调节电机的平均驱动电压，进而控制转速。 第1空",
+      "answer": "占空比",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:21",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 24,
+      "type": "填空题",
+      "question": "嵌入式系统中常见的电机包括有刷直流电机、____和伺服电机（舵机）。 第1空",
+      "answer": "步进电机",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:23",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 25,
+      "type": "判断题",
+      "question": "PWM调速时，占空比越大，电机获得的平均驱动电压越高，通常转速越快。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:24",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 26,
+      "type": "判断题",
+      "question": "对于永磁有刷直流电机，交换两根电机电源线的接线可以改变电机转向。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:24",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 27,
+      "type": "判断题",
+      "question": "电机的核心作用是将机械能转化为电能。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:01:24",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 28,
+      "type": "单选题",
+      "question": "以下哪项不属于IIC总线的典型应用场景？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:02:51",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 29,
+      "type": "单选题",
+      "question": "在同一条IIC总线上挂载多个从机器件时，需要特别注意避免的问题是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:02:52",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 30,
+      "type": "单选题",
+      "question": "IIC总线上挂载多个从机器件时，主机通过什么方式选中要通信的目标器件？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:28",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 31,
+      "type": "单选题",
+      "question": "下列关于IIC总线通信发起的描述，正确的是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:29",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 32,
+      "type": "单选题",
+      "question": "多个IIC器件挂载到同一总线上时，接线方式是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:30",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 33,
+      "type": "单选题",
+      "question": "软件模拟IIC通信时，通常使用GPIO的哪种输出模式来驱动SDA和SCL？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:30",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 34,
+      "type": "单选题",
+      "question": "IIC总线属于以下哪种通信方式？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:31",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 35,
+      "type": "单选题",
+      "question": "IIC总线的英文全称Inter-Integrated Circuit的核心含义是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:31",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 36,
+      "type": "单选题",
+      "question": "IIC的读操作是从主机视角定义的，其数据流向为？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:31",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 37,
+      "type": "单选题",
+      "question": "IIC总线中负责提供时钟脉冲、安排数据传输节奏的信号线是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:32",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 38,
+      "type": "单选题",
+      "question": "IIC总线用于传输数据和时钟的核心信号线共有几根？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:32",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 39,
+      "type": "单选题",
+      "question": "IIC的写操作是从主机视角定义的，其数据流向为？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:33",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 40,
+      "type": "单选题",
+      "question": "IIC总线中负责传递数据、地址和应答信号的信号线是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:34",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 41,
+      "type": "单选题",
+      "question": "在STM32通过IIC访问外部器件的场景中，通常担任主机角色的是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:35",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 42,
+      "type": "单选题",
+      "question": "对比UART等需要为每个外设分配独立通信通道的方式，IIC连接多个外设的核心优势是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:35",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 43,
+      "type": "单选题",
+      "question": "若将两个配置为推挽输出的GPIO引脚直接连接，一个输出高电平、一个输出低电平，会产生什么问题？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:36",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 44,
+      "type": "填空题",
+      "question": "从通信方式分类来看，IIC属于____串行通信，数据在SDA上逐位依次传输，且由SCL时钟信号确定数据采样时机；由于SDA线由通信双方轮流使用，同一时刻数据仅能沿一个方向传输，因此IIC属于____通信方式。 第1空第2空",
+      "answer": "同步 半双工",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:38",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 45,
+      "type": "填空题",
+      "question": "当多个IIC器件共享同一组SDA和SCL总线时，主机通过发送____来选中需要通信的目标器件，同一条总线上的器件需避免该标识冲突。 第1空",
+      "answer": "从机地址",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:40",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 46,
+      "type": "填空题",
+      "question": "在STM32的IIC通信应用中，发起通信、选择目标器件、产生时钟信号并结束传输的角色称为____，匹配自身设备地址、按主机要求接收或返回数据的外部器件角色称为____。 第1空第2空",
+      "answer": "主机 从机",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:42",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 47,
+      "type": "填空题",
+      "question": "IIC总线的英文全称为Inter-Integrated Circuit，它仅使用两根信号线实现芯片间通信，其中用于传输数据、地址和应答信号的是____线，用于提供传输时钟节奏的是____线。 第1空第2空",
+      "answer": "SDA SCL",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:44",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 48,
+      "type": "判断题",
+      "question": "软件模拟IIC通信时，可以将SDA和SCL引脚配置为推挽输出模式，这样可以提高引脚驱动能力，获得更稳定的高电平，不需要外接上拉电阻。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:44",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 49,
+      "type": "判断题",
+      "question": "IIC是全双工通信总线，主机和从机可以同时在SDA线上双向传输数据，互不干扰。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:45",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 50,
+      "type": "判断题",
+      "question": "同一条IIC总线上挂载两个地址完全相同的从机器件，不会影响正常通信，主机会自动区分两个器件。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:45",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 51,
+      "type": "判断题",
+      "question": "IIC总线必须至少挂载3个及以上器件才能正常工作，只有一个主机和一个从机时无法构成有效的IIC通信。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:46",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 52,
+      "type": "判断题",
+      "question": "IIC总线支持多个器件挂载在同一组SDA和SCL线上，每个器件的SDA引脚连接到总线SDA，SCL引脚连接到总线SCL。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:06:46",
+      "added_by": "import-cache"
+    },
+    {
+      "no": 53,
+      "type": "单选题",
+      "question": "STM32 ADC的常规单极性输入量程通常为？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:05",
+      "added_by": "auto",
+      "options": {
+        "A": "-2.5V～+2.5V",
+        "B": "0～5V",
+        "C": "由实际参考电压决定，常用约0～3.3V（VSSA～VDDA）",
+        "D": "0～12V"
+      }
+    },
+    {
+      "no": 54,
+      "type": "单选题",
+      "question": "在HAL库中，采用查询方式读取ADC常规通道转换结果时，启动ADC转换的函数是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:07",
+      "added_by": "auto",
+      "options": {
+        "A": "HAL_ADC_Start_DMA()",
+        "B": "HAL_ADC_Start_IT()",
+        "C": "HAL_ADC_Start()",
+        "D": "HAL_ADC_GetValue()"
+      }
+    },
+    {
+      "no": 55,
+      "type": "单选题",
+      "question": "12位ADC的数字码总数和输出整数范围分别是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:07",
+      "added_by": "auto",
+      "options": {
+        "A": "1024个码，输出范围0～1023",
+        "B": "256个码，输出范围0～255",
+        "C": "4096个码，输出范围0～4095",
+        "D": "2048个码，输出范围0～2047"
+      }
+    },
+    {
+      "no": 56,
+      "type": "单选题",
+      "question": "下列关于ADC和DAC分工的描述，正确的是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:08",
+      "added_by": "auto",
+      "options": {
+        "A": "ADC输入是数字码，输出是模拟电压",
+        "B": "DAC输入是模拟电压，输出是数字码",
+        "C": "ADC输入是模拟电压，输出是数字码，可用于电位器电压采集",
+        "D": "DAC是嵌入式系统中完成传感器信号采集的必需环节"
+      }
+    },
+    {
+      "no": 57,
+      "type": "单选题",
+      "question": "某12位、0～3.3V量程的ADC采集得到数字码为2048，若不考虑误差，对应的输入电压约为？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:08",
+      "added_by": "auto",
+      "options": {
+        "A": "0.8V",
+        "B": "1.65V",
+        "C": "2.4V",
+        "D": "3.3V"
+      }
+    },
+    {
+      "no": 58,
+      "type": "单选题",
+      "question": "调用HAL_ADC_PollForConversion()函数等待ADC转换完成后，用于读取转换结果数字量的HAL库函数是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:09",
+      "added_by": "auto",
+      "options": {
+        "A": "HAL_ADC_GetState()",
+        "B": "HAL_ADC_GetValue()",
+        "C": "HAL_ADC_Stop()",
+        "D": "HAL_ADC_GetError()"
+      }
+    },
+    {
+      "no": 59,
+      "type": "单选题",
+      "question": "下列关于STM32 ADC采样时间的描述，正确的是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:09",
+      "added_by": "auto",
+      "options": {
+        "A": "采样时间越短，转换精度越高",
+        "B": "采样时间需要根据输入信号源的阻抗进行选择，高阻抗信号应选择更长的采样时间",
+        "C": "采样时间固定为1.5个ADC时钟周期，不可配置",
+        "D": "采样时间越长，ADC转换速度越快"
+      }
+    },
+    {
+      "no": 60,
+      "type": "单选题",
+      "question": "下列关于模拟量和数字量特点的描述，错误的是？",
+      "answer": "C",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:09",
+      "added_by": "auto",
+      "options": {
+        "A": "模拟电压在时间和幅值上都可以连续变化",
+        "B": "ADC输出的数字码在时间上是离散的，幅值上也是离散的",
+        "C": "模拟波形的任意微小电压变化都可以被有限位数的ADC完全精确表示",
+        "D": "数字码只能取有限个离散的数值"
+      }
+    },
+    {
+      "no": 61,
+      "type": "单选题",
+      "question": "若ADC采用等间隔采样，每隔2ms触发一次转换，则对应的采样率fs为？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:10",
+      "added_by": "auto",
+      "options": {
+        "A": "200 samples/s",
+        "B": "500 samples/s",
+        "C": "1000 samples/s",
+        "D": "2000 samples/s"
+      }
+    },
+    {
+      "no": 62,
+      "type": "单选题",
+      "question": "电阻型传感器（如NTC、光敏电阻）接入ADC采集时，通常需要先组成分压电路，主要原因是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:10",
+      "added_by": "auto",
+      "options": {
+        "A": "ADC只能直接转换电压信号，需要先把电阻变化转换为电压变化",
+        "B": "分压电路可以直接把电阻值转换成二进制数字码",
+        "C": "分压电路可以提高ADC的转换位数",
+        "D": "分压电路可以消除ADC的所有量化误差"
+      }
+    },
+    {
+      "no": 63,
+      "type": "单选题",
+      "question": "在嵌入式系统中，ADC的核心作用是下列哪一项？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:10",
+      "added_by": "auto",
+      "options": {
+        "A": "将离散的数字信号转换为连续的模拟电压",
+        "B": "将连续变化的模拟信号转换为离散的数字信号",
+        "C": "将处理器的数字指令直接转换为机械动作",
+        "D": "将电阻型传感器的电阻值直接转换为温度值"
+      }
+    },
+    {
+      "no": 64,
+      "type": "单选题",
+      "question": "STM32 ADC转换结果的数据对齐方式分为左对齐和右对齐，通常单极性采集时最常用的对齐方式是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:11",
+      "added_by": "auto",
+      "options": {
+        "A": "左对齐",
+        "B": "右对齐",
+        "C": "两种方式完全等价，无使用区别",
+        "D": "12位分辨率下仅支持左对齐"
+      }
+    },
+    {
+      "no": 65,
+      "type": "单选题",
+      "question": "ADC中采样保持电路的主要作用是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:11",
+      "added_by": "auto",
+      "options": {
+        "A": "在转换期间保持采样得到的电压稳定，避免输入变化影响转换结果",
+        "B": "直接将模拟电压转换为二进制数字码",
+        "C": "提高ADC的参考电压，扩大量程",
+        "D": "将数字码转换为对应的模拟电压"
+      }
+    },
+    {
+      "no": 66,
+      "type": "单选题",
+      "question": "ADC一次完整转换的四个基本过程依次是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:35:12",
+      "added_by": "auto",
+      "options": {
+        "A": "编码、量化、保持、采样",
+        "B": "采样、保持、量化、编码",
+        "C": "量化、采样、编码、保持",
+        "D": "保持、采样、编码、量化"
+      }
+    },
+    {
+      "no": 67,
+      "type": "单选题",
+      "question": "在STM32 HAL库中，用于表示串口句柄、存储串口所有配置和运行状态的结构体类型是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:23",
+      "added_by": "auto",
+      "options": {
+        "A": "USART_InitTypeDef",
+        "B": "UART_HandleTypeDef",
+        "C": "GPIO_InitTypeDef",
+        "D": "USART_ClockInitTypeDef"
+      }
+    },
+    {
+      "no": 68,
+      "type": "单选题",
+      "question": "HAL库中，开启串口接收中断、以中断方式接收指定长度数据的函数是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:24",
+      "added_by": "auto",
+      "options": {
+        "A": "HAL_UART_Receive_IT",
+        "B": "HAL_UART_IRQHandler",
+        "C": "HAL_UART_RxCpltCallback",
+        "D": "HAL_NVIC_EnableIRQ"
+      }
+    },
+    {
+      "no": 69,
+      "type": "单选题",
+      "question": "串口自定义帧中加入CRC校验字段的主要作用是？",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:24",
+      "added_by": "auto",
+      "options": {
+        "A": "提高数据传输的波特率",
+        "B": "检测数据传输过程中是否发生比特错误",
+        "C": "压缩数据长度",
+        "D": "加密传输数据防止窃听"
+      }
+    },
+    {
+      "no": 70,
+      "type": "单选题",
+      "question": "自定义串口通信帧格式时，通常用于标识一帧数据起始、帮助接收方同步帧边界的字段是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:24",
+      "added_by": "auto",
+      "options": {
+        "A": "帧头",
+        "B": "数据长度",
+        "C": "校验码",
+        "D": "帧尾"
+      }
+    },
+    {
+      "no": 71,
+      "type": "单选题",
+      "question": "实现printf串口重定向时，通常需要重写C标准库的哪个底层函数？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:25",
+      "added_by": "auto",
+      "options": {
+        "A": "fputc",
+        "B": "malloc",
+        "C": "strcpy",
+        "D": "delay_ms"
+      }
+    },
+    {
+      "no": 72,
+      "type": "单选题",
+      "question": "在串行异步通信中，收发双方必须保持一致的核心参数不包括以下哪一项？",
+      "answer": "D",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:26",
+      "added_by": "auto",
+      "options": {
+        "A": "波特率",
+        "B": "数据位长度",
+        "C": "校验位设置",
+        "D": "发送方CPU主频"
+      }
+    },
+    {
+      "no": 73,
+      "type": "单选题",
+      "question": "HAL库中，轮询方式发送串口数据的函数是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:26",
+      "added_by": "auto",
+      "options": {
+        "A": "HAL_UART_Transmit",
+        "B": "HAL_UART_Receive",
+        "C": "HAL_UART_Transmit_IT",
+        "D": "HAL_UART_Transmit_DMA"
+      }
+    },
+    {
+      "no": 74,
+      "type": "单选题",
+      "question": "使用中断方式实现固定长度串口接收时，当指定长度的数据全部接收完成后，HAL库会自动调用哪个回调函数通知用户？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:27",
+      "added_by": "auto",
+      "options": {
+        "A": "HAL_UART_RxCpltCallback",
+        "B": "HAL_UART_TxCpltCallback",
+        "C": "HAL_UART_ErrorCallback",
+        "D": "HAL_SYSTICK_Callback"
+      }
+    },
+    {
+      "no": 75,
+      "type": "单选题",
+      "question": "以下哪种串口帧格式设计最容易出现帧同步错误、无法正确区分数据和边界？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:27",
+      "added_by": "auto",
+      "options": {
+        "A": "仅包含N字节数据，无帧头、帧尾、长度字段",
+        "B": "包含固定帧头+长度字段+数据+校验和",
+        "C": "包含固定帧头+固定帧尾+转义处理的数据",
+        "D": "包含固定帧头+命令字+数据+CRC校验+固定帧尾"
+      }
+    },
+    {
+      "no": 76,
+      "type": "单选题",
+      "question": "下列关于STM32中断方式串口通信的描述，错误的是？",
+      "answer": "D",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:28",
+      "added_by": "auto",
+      "options": {
+        "A": "数据收发过程中CPU不需要阻塞等待，可以执行其他任务",
+        "B": "需要提前配置串口中断优先级并使能串口中断",
+        "C": "数据收发完成后会触发串口中断，在中断服务函数中处理后续逻辑",
+        "D": "中断方式收发数据不需要占用任何CPU资源，效率比DMA方式更高"
+      }
+    },
+    {
+      "no": 77,
+      "type": "单选题",
+      "question": "若要配置STM32串口为8位数据位、无校验、1位停止位，对应参数配置正确的是？",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:29",
+      "added_by": "auto",
+      "options": {
+        "A": "WordLength=UART_WORDLENGTH_8B, Parity=UART_PARITY_NONE, StopBits=UART_STOPBITS_1",
+        "B": "WordLength=UART_WORDLENGTH_9B, Parity=UART_PARITY_EVEN, StopBits=UART_STOPBITS_1",
+        "C": "WordLength=UART_WORDLENGTH_8B, Parity=UART_PARITY_ODD, StopBits=UART_STOPBITS_2",
+        "D": "WordLength=UART_WORDLENGTH_9B, Parity=UART_PARITY_NONE, StopBits=UART_STOPBITS_0_5"
+      }
+    },
+    {
+      "no": 78,
+      "type": "填空题",
+      "question": "实现printf函数串口重定向时，通常需要重写C标准库的____函数，将其输出映射到串口发送通道。 第1空",
+      "answer": "fputc",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:31",
+      "added_by": "auto"
+    },
+    {
+      "no": 79,
+      "type": "填空题",
+      "question": "STM32串口初始化时，通常需要配置波特率、字长、停止位、____校验位四个核心通信参数。 第1空",
+      "answer": "奇偶",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:33",
+      "added_by": "auto"
+    },
+    {
+      "no": 80,
+      "type": "填空题",
+      "question": "串口通信按数据传输方向可分为单工、____和全双工三种基本模式。 第1空",
+      "answer": "半双工",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:35",
+      "added_by": "auto"
+    },
+    {
+      "no": 81,
+      "type": "填空题",
+      "question": "STM32使用中断方式接收串口数据时，当接收寄存器收到一个字节数据后，会触发____中断，CPU响应后执行接收处理逻辑。 第1空",
+      "answer": "接收非空（RXNE）",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:36",
+      "added_by": "auto"
+    },
+    {
+      "no": 82,
+      "type": "判断题",
+      "question": "串口重定向实现后，printf函数的输出内容会直接通过串口发送，无需额外调用串口发送函数。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:37",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    },
+    {
+      "no": 83,
+      "type": "判断题",
+      "question": "STM32串口发送16位整数数据时，必须将其拆分为两个字节依次发送，因为串口单次只能按字节传输数据。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:37",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    },
+    {
+      "no": 84,
+      "type": "判断题",
+      "question": "串口帧中添加帧头和帧尾的主要作用是标识一帧数据的开始和结束，便于接收方正确识别帧边界。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:38",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    },
+    {
+      "no": 85,
+      "type": "判断题",
+      "question": "轮询方式的串口通信在数据收发过程中CPU不会被阻塞，可以并行执行其他任务。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:38",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    },
+    {
+      "no": 86,
+      "type": "判断题",
+      "question": "中断方式串口通信的CPU利用率高于轮询方式，不需要持续查询串口状态。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:39",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    },
+    {
+      "no": 87,
+      "type": "判断题",
+      "question": "串口通信属于并行通信的一种，可同时传输多位数据。",
+      "answer": "B",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:39",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    },
+    {
+      "no": 88,
+      "type": "判断题",
+      "question": "STM32串口初始化时，通信双方的波特率必须配置一致才能正常通信。",
+      "answer": "A",
+      "source": "llm:deepseek",
+      "added_at": "2026-12-17T15:36:40",
+      "added_by": "auto",
+      "options": {
+        "A": "对",
+        "B": "错"
+      }
+    }
+  ],
+  "updated_at": "2026-12-17T15:36:40"
+}
